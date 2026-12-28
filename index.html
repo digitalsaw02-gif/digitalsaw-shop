@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="my">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Digital Saw</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7ff;
+      --card: #fff;
+      --fg: #171d30;
+      --mute: #646e8a;
+      --box: #e8eefc;
+      --ac: #2450d8
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    body {
+      margin: 0 auto;
+      max-width: 640px;
+      padding: 16px 16px 110px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.8 "Padauk", "Myanmar Text", system-ui, sans-serif
+    }
+
+    header img {
+      border-radius: 12px;
+      background: #fff;
+      padding: 3px
+    }
+
+    h1 {
+      font-size: 21px
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 20px 0 8px
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      border: 1px solid transparent;
+      border-radius: 12px
+    }
+
+    button {
+      background: var(--ac);
+      color: #fff;
+      padding: 6px 16px;
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    button.alt {
+      background: var(--box);
+      color: var(--fg)
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--box)
+    }
+
+    nav,
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 10px
+    }
+
+    nav button,
+    .chips button {
+      white-space: nowrap;
+      border-radius: 99px
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #171d30, #2450d8 70%, #35a7ee);
+      color: #fff;
+      border-radius: 24px;
+      padding: 26px 20px;
+      margin-bottom: 14px
+    }
+
+    .hero b {
+      display: block;
+      font-size: 23px;
+      line-height: 1.6
+    }
+
+    .hero p {
+      margin: 8px 0 0
+    }
+
+    .pay {
+      font-size: 13px;
+      color: var(--mute);
+      text-align: center
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--box);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-wrap: anywhere
+    }
+
+    .item .pic {
+      height: 96px;
+      border-radius: 12px;
+      background: var(--box);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ac);
+      overflow: hidden
+    }
+
+    .item .pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain
+    }
+
+    .price {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ac);
+      margin-top: auto
+    }
+
+    .qty {
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--card);
+      border-radius: 14px
+    }
+
+    .row>div {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+
+    small {
+      color: var(--mute);
+      display: block
+    }
+
+    #bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: var(--bg)
+    }
+
+    #bar button {
+      width: 100%;
+      max-width: 608px;
+      display: block;
+      margin: auto;
+      padding: 13px
+    }
+
+    .art {
+      height: 118px;
+      border-radius: 14px;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      color: #fff;
+      font: 700 23px/1.4 system-ui, sans-serif;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2450d8, #35a7ee)
+    }
+
+    .art::before,
+    .art::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff22;
+      width: 110px;
+      height: 110px;
+      right: -30px;
+      top: -40px
+    }
+
+    .art::after {
+      left: -40px;
+      right: auto;
+      top: auto;
+      bottom: -60px
+    }
+
+    .art.gpt {
+      background: linear-gradient(135deg, #063b34, #14a085)
+    }
+
+    .art.gem {
+      background: linear-gradient(135deg, #3528a8, #4f8df5 60%, #b77cf0)
+    }
+
+    .art.cap {
+      background: linear-gradient(135deg, #08080c, #3b3f55)
+    }
+
+    .art img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      z-index: 1
+    }
+
+    .card {
+      text-align: left;
+      padding: 10px;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--box);
+      border-radius: 20px;
+      overflow-wrap: anywhere
+    }
+
+    #sheet {
+      position: fixed;
+      inset: 0;
+      background: #0008;
+      display: flex;
+      align-items: flex-end;
+      z-index: 5
+    }
+
+    #sheet>div {
+      background: var(--bg);
+      width: 100%;
+      max-width: 640px;
+      margin: auto auto 0;
+      max-height: 88vh;
+      overflow: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 16px
+    }
+
+    .plan {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      background: var(--card);
+      color: var(--fg);
+      border: 2px solid var(--box);
+      padding: 12px
+    }
+
+    .plan.on {
+      border-color: var(--ac);
+      background: var(--box)
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px
+    }
+
+    .actions button {
+      flex: 1;
+      padding: 11px
+    }
+
+    .logos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px
+    }
+
+    .logos button {
+      background: #fff;
+      color: #171d30;
+      height: 46px;
+      min-width: 46px;
+      padding: 6px 12px;
+      display: grid;
+      place-items: center
+    }
+
+    .logos img {
+      height: 32px;
+      max-width: 80px;
+      object-fit: contain
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--box);
+      background: var(--card);
+      color: var(--fg)
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 280px
+    }
+
+    .hero b {
+      position: relative
+    }
+
+    .logos {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      height: 150px;
+      margin: 0
+    }
+
+    .logos button {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      min-width: 0;
+      padding: 8px;
+      border-radius: 18px;
+      background: #fff;
+      color: #2450d8;
+      font-size: 26px;
+      box-shadow: 0 14px 26px #00103366;
+      rotate: -12deg;
+      animation: float 5s ease-in-out infinite alternate
+    }
+
+    .logos img {
+      width: 100%;
+      height: 100%;
+      max-width: none
+    }
+
+    .logos button.gpt {
+      background: #10876c;
+      color: #fff
+    }
+
+    .logos button.gem {
+      background: #7458d6;
+      color: #fff
+    }
+
+    .logos button.cap {
+      background: #111522;
+      color: #fff
+    }
+
+    .logos button:nth-child(1) {
+      left: 7%;
+      top: 10px
+    }
+
+    .logos button:nth-child(2) {
+      left: 39%;
+      top: 60px;
+      width: 84px;
+      height: 84px;
+      rotate: 9deg;
+      animation-delay: -1.6s
+    }
+
+    .logos button:nth-child(3) {
+      right: 8%;
+      top: 4px;
+      rotate: 14deg;
+      animation-delay: -3s
+    }
+
+    .logos button:nth-child(4) {
+      left: 20%;
+      top: 88px;
+      width: 50px;
+      height: 50px
+    }
+
+    .logos button:nth-child(5) {
+      right: 22%;
+      top: 96px;
+      width: 52px;
+      height: 52px
+    }
+
+    .logos button:nth-child(n+6) {
+      display: none
+    }
+
+    @keyframes float {
+      to {
+        translate: 0 -10px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .logos button {
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img
+      src="data:image/png;base64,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"
+      alt="Digital Saw logo" style="width:44px;height:44px">
+    <h1 id="shop" style="margin:0">Digital Saw</h1>
+  </header>
+  <small id="demo" hidden>Demo mode: ဒီ browser ထဲမှာပဲ သိမ်းပါတယ်</small>
+  <button class="alt" id="lang" style="float:right">ENG</button>
+  <nav id="nav"></nav>
+  <main id="main">ခဏစောင့်ပါ...</main>
+  <div id="sheet" hidden></div>
+  <div id="bar" hidden><button id="buy"></button></div>
+  <script>
+    const API = 'https://script.google.com/macros/s/AKfycbwAgrqv9Zej-HLu9NKTcT80W5f1uvKJ9hCeViWjzJFPTkFivtsY7QfpfefqIZpUoPJYzw/exec';
+    const DEMO = API.startsWith('PASTE');
+    const real = window.Telegram?.WebApp;
+    const tg = !DEMO && real ? real : {initData: '', close() { }, showAlert: m => alert(m), showConfirm: (m, f) => f(confirm(m))};
+    real?.ready(); real?.expand();
+
+    // စမ်းသပ်ရန် data
+    let mock = {
+      isAdmin: true, shop: 'Digital Saw', payment: '', orders: [], products: [
+        {id: 'P1', name: 'ChatGPT', desc: 'Plan A - 1 လ', price: 18000, cat: 'AI Tools', image: '', active: true},
+        {id: 'P2', name: 'ChatGPT', desc: 'Plan B - 1 လ', price: 60000, cat: 'AI Tools', image: '', active: true},
+        {id: 'P3', name: 'Gemini', desc: 'Plan A - 1 လ', price: 20000, cat: 'AI Tools', image: '', active: true},
+        {id: 'P4', name: 'Gemini', desc: 'Plan B - 3 လ', price: 50000, cat: 'AI Tools', image: '', active: true},
+        {id: 'P5', name: 'CapCut', desc: 'Pro - 1 လ', price: 15000, cat: 'Editing', image: '', active: true},
+        {id: 'P6', name: 'CapCut', desc: 'Pro - 12 လ', price: 120000, cat: 'Editing', image: '', active: true}]
+    };
+    const accounts = mock.payment;
+    try {mock = JSON.parse(localStorage.getItem('demo2')) || mock;} catch (e) { }
+    if (mock.payment.includes('09xxxxxxxxx')) mock.payment = accounts;
+    function fake(action, d) {
+      if (action === 'saveProduct') {
+        const p = {...d.product, id: d.product.id || 'P' + Date.now(), price: Number(d.product.price)};
+        if (!p.name || !(p.price > 0)) throw new Error('နာမည်နဲ့ ဈေးနှုန်း ဖြည့်ပါ');
+        const i = mock.products.findIndex(x => x.id === p.id);
+        i < 0 ? mock.products.push(p) : mock.products[i] = p;
+      }
+      if (action === 'deleteProduct') mock.products = mock.products.filter(p => p.id !== d.id);
+      if (action === 'saveSettings') {mock.shop = d.shop; mock.payment = d.payment;}
+      if (action === 'setStatus') mock.orders.find(o => o.id === d.id).status = d.ok ? 'အတည်ပြုပြီး' : 'ပယ်ဖျက်';
+      if (action === 'setPoster') mock.poster = true;
+      if (action === 'saveCat') {
+        let list = allCats();
+        list = d.old ? list.map(c => c === d.old ? d.name : c) : [...list, d.name];
+        mock.cats = [...new Set(list.filter(Boolean))].join('\n');
+        mock.products.forEach(p => {if (d.old && p.cat === d.old) p.cat = d.name;});
+      }
+      if (action === 'order') {
+        let total = 0;
+        const items = d.items.map(i => {const p = mock.products.find(x => x.id === i.id); total += p.price * i.qty; return p.name + ' (' + p.desc + ') x' + i.qty;}).join(', ');
+        mock.orders.unshift({id: 'O' + Date.now(), name: 'စမ်းသပ်သူ', items, total, status: 'ငွေစောင့်'});
+        alert('Demo: order တင်ပြီးပါပြီ။ "အော်ဒါ" tab မှာ ကြည့်ပါ။');
+      }
+      try {localStorage.setItem('demo2', JSON.stringify(mock));} catch (e) { }
+      return structuredClone(mock);
+    }
+    const $ = id => document.getElementById(id);
+    let lang = 'my';
+    try {lang = localStorage.getItem('lang') || 'my';} catch (e) { }
+    const T = (my, en) => lang === 'en' ? en : my;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    let D, tab = 'shop', cart = {}, edit = {}, cat = '', open = '', pick = '', busy = false;
+
+    async function call(action, data = {}) {
+      if (DEMO) return fake(action, data);
+      const r = await fetch(API, {method: 'POST', body: JSON.stringify({action, initData: tg.initData, ...data})});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      return j.data;
+    }
+    async function load() {D = await call('load'); render();}
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      try {await fn();} catch (e) {tg.showAlert(e.message);}
+      busy = false;
+    }
+
+    const art = (name, image) => {
+      const k = /gpt/i.test(name) ? 'gpt' : /gemini/i.test(name) ? 'gem' : /capcut/i.test(name) ? 'cap' : '';
+      return `<div class="art ${k}">${esc(name)}${image ? `<img src="${esc(image)}" alt="${esc(name)}">` : ''}</div>`;
+    };
+    const allCats = () => [...new Set([...String(D.cats || '').split('\n'), ...D.products.map(p => p.cat)].filter(Boolean))];
+    function drawSheet() {
+      const plans = D.products.filter(p => p.active === true && p.name === open);
+      $('sheet').hidden = tab !== 'shop' || !plans.length;
+      if ($('sheet').hidden) return;
+      if (!plans.some(p => p.id === pick)) pick = plans[0].id;
+      $('sheet').innerHTML = `<div role="dialog" aria-label="${esc(open)}">
+    <div class="qty"><h2>${esc(open)}</h2><button class="alt" data-close="1">${T('ပိတ်', 'Close')}</button></div>
+    ${art(open, plans.find(p => p.image)?.image)}<h2>${T('Plan ရွေးပါ', 'Choose a plan')}</h2>
+    ${plans.map(p => `<button class="plan ${p.id === pick ? 'on' : ''}" data-pick="${p.id}"><span>${esc(p.desc)}</span><span>${Number(p.price).toLocaleString()} Ks</span></button>`).join('')}
+    <div class="actions"><button class="alt" data-cart="1">${T('ဈေးခြင်းထဲ ထည့်မယ်', 'Add to cart')}</button><button data-now="1">${T('ယခုဝယ်မယ်', 'Buy now')}</button></div></div>`;
+    }
+    const order = () => run(async () => {
+      await call('order', {lang, items: Object.entries(cart).map(([id, qty]) => ({id, qty}))});
+      cart = {}; open = ''; tg.close(); if (DEMO) await load();
+    });
+
+    function render() {
+      $('shop').textContent = D.shop;
+      $('nav').innerHTML = D.isAdmin ? [['shop', 'ဆိုင်'], ['products', 'ပစ္စည်း'], ['orders', 'အော်ဒါ'], ['settings', 'ဆက်တင်']]
+        .map(([k, t]) => `<button class="${k === tab ? '' : 'alt'}" data-tab="${k}">${t}</button>`).join('') : '';
+      const m = $('main');
+      if (tab === 'shop') {
+        const on = D.products.filter(p => p.active === true);
+        const cats = allCats();
+        if (!cats.includes(cat)) cat = '';
+        const list = on.filter(p => !cat || p.cat === cat);
+        m.innerHTML = `<div class="hero"><b>${T('သင့်အတွက် Digital ဝန်ဆောင်မှုများ', 'Digital services made for you')}</b><div class="logos">${[...new Map(on.map(p => [p.name, on.find(x => x.name === p.name && x.image)?.image])).entries()].slice(0, 8).map(([n, img]) =>
+          `<button class="${img ? '' : art(n).match(/art (\w*)/)[1]}" data-open="${esc(n)}" aria-label="${esc(n)}">${img ? `<img src="${esc(img)}" alt="">` : esc(String(n)[0])}</button>`).join('')}</div></div>
+      <div class="chips">${['', ...cats].map(c => `<button class="${c === cat ? '' : 'alt'}" data-cat="${esc(c)}">${esc(c || T('အားလုံး', 'All'))}</button>`).join('')}</div>
+      <div class="grid">${[...new Set(list.map(p => p.name))].map(n => {
+            const g = list.filter(p => p.name === n);
+            return `<button class="card" data-open="${esc(n)}">${art(n, g.find(p => p.image)?.image)}
+          <small>${g.length} plan</small><span class="price">${Math.min(...g.map(p => Number(p.price))).toLocaleString()} Ks${T(' မှစ', '+')}</span></button>`;
+          }).join('') || T('ပစ္စည်း မရှိသေးပါ။', 'No products yet.')}</div>
+      ${Object.keys(cart).length ? `<h2>${T('ဈေးခြင်း', 'Your cart')}</h2>` + on.filter(p => cart[p.id]).map(p => `<div class="row"><div>${esc(p.name)}<small>${esc(p.desc)}</small></div>
+        <button class="alt" data-sub="${p.id}">−</button><b>${cart[p.id]}</b><button data-add="${p.id}">+</button></div>`).join('') : ''}
+      <p class="pay">${T('KBZPay, WavePay စတဲ့ နည်းလမ်းများနဲ့ ငွေပေးချေနိုင်ပါတယ်', 'Pay with KBZPay, WavePay and more')}</p>`;
+      }
+      if (tab === 'products') {
+        const f = (k, t) => `<input id="f_${k}" placeholder="${t}" value="${esc(edit[k])}">`;
+        m.innerHTML = `<h2>${edit.id ? 'ပစ္စည်း ပြင်မယ်' : 'ပစ္စည်းအသစ်'}</h2>
+      ${f('name', 'Product နာမည် (ဥပမာ ChatGPT)')}${f('price', 'ဈေးနှုန်း (Ks)')}${f('desc', 'Plan နာမည် (ဥပမာ Plus - 1 လ)')}<select id="f_cat"><option value="">အမျိုးအစား မရွေးရသေး</option>${allCats().map(c => `<option ${c === edit.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>${f('image', 'ပုံ link (သို့) အောက်မှာ ပုံရွေးပါ')}<input type="file" id="f_file" accept="image/*">
+      <label><input type="checkbox" id="f_active" style="width:auto" ${edit.active === false ? '' : 'checked'}> ဆိုင်မှာ ပြမယ်</label><br>
+      <button data-save="1">သိမ်းမယ်</button> <button class="alt" data-new="1">ရှင်းမယ်</button>` +
+          D.products.map(p => `<div class="row"><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small><small>${esc(p.price)} Ks${p.active === true ? '' : ' (ဖျောက်ထား)'}</small></div>
+      <button class="alt" data-edit="${p.id}">ပြင်</button><button class="alt" data-del="${p.id}">ဖျက်</button></div>`).join('');
+      }
+      if (tab === 'orders') {
+        m.innerHTML = D.orders.map(o => `<div class="row"><div><b>${esc(o.name)}</b> ${esc(o.total)} Ks
+      <small>${esc(o.items)}</small><small>${esc(o.id)}, ${esc(o.status)}</small></div>
+      ${['ငွေစောင့်', 'စစ်ဆေးရန်'].includes(o.status) ? `<button data-ok="${o.id}">✓</button><button class="alt" data-no="${o.id}">✕</button>` : ''}</div>`).join('') || 'အော်ဒါ မရှိသေးပါ။';
+      }
+      if (tab === 'settings') {
+        m.innerHTML = `<input id="s_shop" value="${esc(D.shop)}" placeholder="ဆိုင်နာမည်">
+      <textarea id="s_pay" rows="4" placeholder="တစ်ကြောင်းကို အကောင့်တစ်ခု: KBZPay - 09xxxxxxxxx - နာမည်">${esc(D.payment)}</textarea>
+      <button data-set="1">သိမ်းမယ်</button><h2>Payment ပုံ</h2><small>${D.poster ? '✅ ပုံ သိမ်းထားပါတယ်' : 'ပုံ မထည့်ရသေးပါ'}</small><input type="file" id="s_poster" accept="image/*"><h2>အမျိုးအစား (Tag)</h2>` +
+          allCats().map((c, i) => `<div class="row"><div><input id="c_${i}" value="${esc(c)}" style="margin:0"></div><button data-csave="${i}">ပြင်</button><button class="alt" data-cdel="${i}">ဖျက်</button></div>`).join('') +
+          `<input id="c_new" placeholder="Tag အသစ်"><button data-cadd="1">ထည့်မယ်</button>`;
+      }
+      $('lang').textContent = T('ENG', 'မြန်မာ');
+      drawSheet();
+      const total = D.products.reduce((s, p) => s + p.price * (cart[p.id] || 0), 0);
+      $('bar').hidden = tab !== 'shop' || !total;
+      $('buy').textContent = `${T('Order တင်မယ်', 'Place order')} (${total.toLocaleString()} Ks)`;
+    }
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !D) return;
+      const d = b.dataset;
+      if (d.cat !== undefined) {cat = d.cat; render();}
+      if (d.open) {open = d.open; pick = ''; render();}
+      if (d.close) {open = ''; render();}
+      if (d.pick) {pick = d.pick; render();}
+      if (d.cart) {cart[pick] = Math.min((cart[pick] || 0) + 1, 99); open = ''; render();}
+      if (d.now) {cart = {[pick]: 1}; order();}
+      if (b.id === 'lang') {lang = T('en', 'my'); try {localStorage.setItem('lang', lang);} catch (e) { } render();}
+      if (d.tab) {tab = d.tab; render();}
+      if (d.add) {cart[d.add] = Math.min((cart[d.add] || 0) + 1, 99); render();}
+      if (d.sub) {if (!--cart[d.sub]) delete cart[d.sub]; render();}
+      if (d.edit) {edit = {...D.products.find(p => p.id === d.edit)}; render(); scrollTo(0, 0);}
+      if (d.new) {edit = {}; render();}
+      if (d.save) run(async () => {
+        const v = k => $('f_' + k).value.trim();
+        await call('saveProduct', {product: {id: edit.id, name: v('name'), price: v('price'), desc: v('desc'), cat: v('cat'), image: v('image'), active: $('f_active').checked}});
+        edit = {}; await load();
+      });
+      if (d.del) tg.showConfirm('ဖျက်မှာ သေချာလား?', y => y && run(async () => {await call('deleteProduct', {id: d.del}); await load();}));
+      if (d.ok || d.no) tg.showConfirm(d.ok ? 'ငွေဝင်တာ စစ်ပြီးပြီလား? အတည်ပြုမလား?' : 'ပယ်ဖျက်မလား?', y => y && run(async () => {
+        await call('setStatus', {id: d.ok || d.no, ok: !!d.ok}); await load();
+      }));
+      const saveCat = (old, name) => run(async () => {await call('saveCat', {old, name}); await load();});
+      if (d.csave) {const v = $('c_' + d.csave).value.trim(); if (v) saveCat(allCats()[d.csave], v);}
+      if (d.cdel) tg.showConfirm('ဒီ Tag ကို ဖျက်မလား? Product တွေ မပျက်ပါဘူး။', y => y && saveCat(allCats()[d.cdel], ''));
+      if (d.cadd && $('c_new').value.trim()) saveCat('', $('c_new').value.trim());
+      if (d.set) run(async () => {
+        await call('saveSettings', {shop: $('s_shop').value, payment: $('s_pay').value});
+        await load(); tg.showAlert('သိမ်းပြီးပါပြီ');
+      });
+      if (b.id === 'buy') order();
+    });
+
+    // ရွေးလိုက်တဲ့ပုံကို Sheet cell ထဲ ဆံ့အောင် ချုံ့
+    document.addEventListener('change', e => {
+      if (e.target.id !== 'f_file' || !e.target.files[0]) return;
+      run(async () => {
+        const img = await createImageBitmap(e.target.files[0]), c = document.createElement('canvas');
+        const k = Math.min(1, 240 / Math.max(img.width, img.height));
+        c.width = img.width * k; c.height = img.height * k;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        $('f_image').value = c.toDataURL('image/jpeg', 0.7);
+      });
+    });
+
+    $('demo').hidden = !DEMO;
+    document.addEventListener('change', e => {
+      if (e.target.id !== 's_poster' || !e.target.files[0]) return;
+      run(async () => {
+        const img = await createImageBitmap(e.target.files[0]), c = document.createElement('canvas');
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        c.width = img.width * k; c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        await call('setPoster', {data: c.toDataURL('image/jpeg', 0.85).split(',')[1]});
+        await load();
+        tg.showAlert(DEMO ? 'Demo: တကယ်မသိမ်းသေးပါ။ တပ်ဆင်ပြီးမှ ပြန်တင်ပါ။' : 'Payment ပုံ သိမ်းပြီးပါပြီ');
+      });
+    });
+
+    load().catch(e => $('main').textContent = 'ဖွင့်မရပါ: ' + e.message);
+  </script>
+</body>
+
+</html>

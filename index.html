@@ -521,7 +521,7 @@
     try {lang = localStorage.getItem('lang') || 'my';} catch (e) { }
     const T = (my, en) => lang === 'en' ? en : my;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    let D, tab = 'shop', cart = {}, edit = {}, cat = '', open = '', pick = '', busy = false;
+    let D, tab = 'shop', cart = {}, edit = {}, cat = '', open = '', pick = '', busy = false, chatId = '', chatMessages = [];
 
     async function call(action, data = {}) {
       if (DEMO) return fake(action, data);
@@ -561,7 +561,7 @@
 
     function render() {
       $('shop').textContent = D.shop;
-      $('nav').innerHTML = D.isAdmin ? [['shop', 'ဆိုင်'], ['products', 'ပစ္စည်း'], ['orders', 'အော်ဒါ'], ['settings', 'ဆက်တင်']]
+      $('nav').innerHTML = D.isAdmin ? [['shop', 'ဆိုင်'], ['products', 'ပစ္စည်း'], ['orders', 'အော်ဒါ'], ['chats', 'စာပြန်ရန်'], ['settings', 'ဆက်တင်']]
         .map(([k, t]) => `<button class="${k === tab ? '' : 'alt'}" data-tab="${k}">${t}</button>`).join('') : '';
       const m = $('main');
       if (tab === 'shop') {
@@ -595,6 +595,12 @@
       <small>${esc(o.items)}</small><small>${esc(o.id)}, ${esc(o.status)}</small></div>
       ${['ငွေစောင့်', 'စစ်ဆေးရန်'].includes(o.status) ? `<button data-ok="${o.id}">✓</button><button class="alt" data-no="${o.id}">✕</button>` : ''}</div>`).join('') || 'အော်ဒါ မရှိသေးပါ။';
       }
+      if (tab === 'chats') {
+        const chats = D.chats || [];
+        const list = chats.map(c => `<button class="row" style="width:100%;text-align:left;border:0;cursor:pointer;${String(c.chatId) === String(chatId) ? 'outline:2px solid var(--ac);' : ''}" data-chat="${esc(c.chatId)}"><div><b>${esc(c.name || c.chatId)}</b><small>${esc(c.lastText || '')}</small><small>${new Date(c.date).toLocaleString()}</small></div></button>`).join('') || '<p>Chat မရှိသေးပါ။ Customer က Bot ကို စာပို့ပြီးမှ ဒီမှာ ပေါ်ပါမယ်။</p>';
+        const messages = chatMessages.map(x => `<div class="row" style="margin-left:${x.sender === 'bot' ? '28px' : '0'};background:${x.sender === 'bot' ? 'var(--box)' : 'var(--card)'}"><div><small>${x.sender === 'bot' ? 'Bot' : esc(x.name || 'Customer')} · ${new Date(x.date).toLocaleString()}</small>${x.type === 'photo' ? '<b>📷 Payment screenshot</b>' : `<span style="white-space:pre-wrap">${esc(x.text)}</span>`}</div></div>`).join('') || '<p>Conversation တစ်ခုရွေးပါ။</p>';
+        m.innerHTML = `<h2>${T('Customer Chat', 'Customer chat')}</h2><div style="display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(220px,1.5fr);gap:10px;align-items:start"><div>${list}</div><div class="card"><div style="max-height:360px;overflow:auto">${messages}</div>${chatId ? `<textarea id="chat_reply" rows="3" placeholder="Customer ကို စာပြန်ပါ..."></textarea><button data-send-chat="1">စာပြန်မယ်</button>` : ''}</div></div>`;
+      }
       if (tab === 'settings') {
         m.innerHTML = `<input id="s_shop" value="${esc(D.shop)}" placeholder="ဆိုင်နာမည်">
       <textarea id="s_pay" rows="4" placeholder="တစ်ကြောင်းကို အကောင့်တစ်ခု: KBZPay - 09xxxxxxxxx - နာမည်">${esc(D.payment)}</textarea>
@@ -620,6 +626,8 @@
       if (d.now) {cart = {[pick]: 1}; order();}
       if (b.id === 'lang') {lang = T('en', 'my'); try {localStorage.setItem('lang', lang);} catch (e) { } render();}
       if (d.tab) {tab = d.tab; render();}
+      if (d.chat) run(async () => {chatId = d.chat; chatMessages = await call('getChat', {chatId}); render();});
+      if (d.sendChat) run(async () => {const text = $('chat_reply').value.trim(); if (!text) return; await call('sendMessage', {chatId, text}); chatMessages = await call('getChat', {chatId}); D.chats = await call('load').then(x => x.chats); render();});
       if (d.add) {cart[d.add] = Math.min((cart[d.add] || 0) + 1, 99); render();}
       if (d.sub) {if (!--cart[d.sub]) delete cart[d.sub]; render();}
       if (d.edit) {edit = {...D.products.find(p => p.id === d.edit)}; render(); scrollTo(0, 0);}
